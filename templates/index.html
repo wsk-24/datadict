@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Dictionary Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="noise"></div>
+
+<header class="top-bar">
+  <div class="brand">
+    <span class="brand-icon">⬡</span>
+    <span class="brand-name">DataDict</span>
+    <span class="brand-ver">v2.0</span>
+  </div>
+  <div class="top-status" id="top-status">
+    <span class="status-dot idle"></span>
+    <span class="status-txt">ready</span>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ── LEFT PANEL ── -->
+  <aside class="panel panel-left">
+
+    <section class="section">
+      <div class="section-label">01 — connection</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Host</label>
+          <input id="db-host" value="localhost" spellcheck="false">
+        </div>
+        <div class="field field-sm">
+          <label>Port</label>
+          <input id="db-port" value="3306" type="number">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Username</label>
+          <input id="db-user" value="" spellcheck="false">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="db-pass" value="" type="password">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Database</label>
+        <input id="db-name" value="" spellcheck="false">
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-label">02 — options</div>
+
+      <div class="toggle-list">
+        <label class="tog-row">
+          <span class="tog-label">Count rows per table</span>
+          <input type="checkbox" class="tog-inp" id="opt-rows" checked>
+          <span class="tog-track"><span class="tog-thumb"></span></span>
+        </label>
+        <label class="tog-row">
+          <span class="tog-label">Foreign key references</span>
+          <input type="checkbox" class="tog-inp" id="opt-fk" checked>
+          <span class="tog-track"><span class="tog-thumb"></span></span>
+        </label>
+        <label class="tog-row">
+          <span class="tog-label">Index information</span>
+          <input type="checkbox" class="tog-inp" id="opt-idx" checked>
+          <span class="tog-track"><span class="tog-thumb"></span></span>
+        </label>
+        <label class="tog-row">
+          <span class="tog-label">Sample data (5 rows)</span>
+          <input type="checkbox" class="tog-inp" id="opt-sample">
+          <span class="tog-track"><span class="tog-thumb"></span></span>
+        </label>
+      </div>
+    </section>
+
+    <button class="run-btn" id="run-btn" onclick="startScan()">
+      <span class="run-icon">▶</span>
+      <span class="run-text">Generate Dictionary</span>
+    </button>
+
+    <!-- stat cards -->
+    <div class="stat-grid" id="stat-grid" style="display:none">
+      <div class="stat-card">
+        <div class="stat-val" id="s-tables">0</div>
+        <div class="stat-lbl">Tables</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="s-cols">0</div>
+        <div class="stat-lbl">Columns</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-val" id="s-rows">0</div>
+        <div class="stat-lbl">Total rows</div>
+      </div>
+    </div>
+
+    <button class="dl-btn" id="dl-btn" style="display:none" onclick="doDownload()">
+      ↓ Download .xlsx
+    </button>
+
+  </aside>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="panel panel-right">
+
+    <!-- log terminal -->
+    <section class="terminal-wrap">
+      <div class="terminal-bar">
+        <span class="t-dot red"></span>
+        <span class="t-dot yellow"></span>
+        <span class="t-dot green"></span>
+        <span class="t-title">scan log</span>
+        <button class="t-clear" onclick="clearLog()">clear</button>
+      </div>
+      <div class="terminal" id="terminal">
+        <div class="log-line dim">── DataDict Generator ready. Configure connection and press Generate. ──</div>
+      </div>
+      <div class="progress-strip" id="prog-strip" style="display:none">
+        <div class="prog-bar" id="prog-bar"></div>
+        <div class="prog-lbl" id="prog-lbl">0 / 0</div>
+      </div>
+    </section>
+
+    <!-- results table -->
+    <section class="results-wrap" id="results-wrap" style="display:none">
+      <div class="results-header">
+        <span class="section-label" style="margin-bottom:0">Table overview</span>
+        <input class="search-box" id="search-box" placeholder="Filter tables…" oninput="filterTable()">
+      </div>
+      <div class="table-scroll">
+        <table class="result-table" id="result-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Table</th><th>Description</th>
+              <th>Engine</th><th>Columns</th><th>Rows</th>
+              <th>Data KB</th><th>Index KB</th>
+            </tr>
+          </thead>
+          <tbody id="result-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
